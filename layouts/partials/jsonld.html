@@ -11,6 +11,9 @@
     "author" $author
     "publisher" $publisher
   -}}
+  {{- with partialCached "og/card.html" . .RelPermalink -}}
+    {{- $schema = merge $schema (dict "image" .Permalink) -}}
+  {{- end -}}
   {{- $schema | jsonify | safeJS -}}
 {{- else -}}
   {{- $sameAs := slice .Site.Params.linkedin .Site.Params.github -}}
