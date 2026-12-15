@@ -1,6 +1,7 @@
 ---
 title: "{{ replace .Name "-" " " | title }}"
-date: {{ .Date.Format "2006-01-02" }}
+description: ""
+date: {{ time.Format "2006-01-02" .Date }}
 layout: post
 draft: true
 ---
