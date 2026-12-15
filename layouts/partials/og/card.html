@@ -31,6 +31,11 @@ Call it with: partialCached "og/card.html" . .RelPermalink
     {{- $slots = index (dict "1" (slice (dict "x" 930 "y" 315 "r" 4)) "2" (slice $s1 $s2) "3" (slice $s1 $s2 $s3)) (string (len $images)) -}}
   {{- end -}}
 
+  {{- /* images.Text only wraps at spaces: shrink the title until its longest word fits, at about 0.62 em per character. */ -}}
+  {{- $longest := 1 -}}
+  {{- range split $title " " }}{{ $longest = math.Max $longest (strings.RuneCount .) }}{{ end -}}
+  {{- $size = int (math.Min $size (div $box.w (mul 0.62 $longest))) -}}
+
   {{- $filters := slice -}}
   {{- if $images }}{{ range $k := seq (len $images) -}}
     {{- $i := sub (len $images) $k -}}
