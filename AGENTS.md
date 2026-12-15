@@ -39,13 +39,15 @@ static/               Files served as-is (favicon, Cloudflare Pages _headers/_re
   ```yaml
   ---
   title: "Título do Post"
+  description: "Resumo do post em uma ou duas frases."
   date: AAAA-MM-DD
   layout: post
   ---
   ```
 
   Use `draft: true` while a post isn't ready to publish (see
-  `archetypes/default.md`).
+  `archetypes/default.md`). Fill in `description` even on drafts: the
+  frontmatter lint checks drafts too.
 - The post title lives only in frontmatter. In-body headings start at `##`
   (h2); don't repeat the title as an `# h1`.
 - Images go in `content/blog/<slug>/images/` and are referenced with a
@@ -88,7 +90,7 @@ Seven workflows in `.github/workflows/`:
   check) on every PR. Install locally with `pre-commit install` /
   `pre-commit run --all`.
 - **`frontmatter-lint.yaml`** — validates required post frontmatter
-  (`title`, `date`, `layout`) on every PR; see
+  (`title`, `description`, `date`, `layout`) on every PR; see
   `.github/scripts/validate_frontmatter.py`.
 - **`hugo-build.yaml`** — runs `hugo build --buildFuture` with the pinned
   `HUGO_VERSION` on every PR, to catch template/build errors before merge.

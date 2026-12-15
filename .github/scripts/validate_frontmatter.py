@@ -35,6 +35,10 @@ def check_post(path):
     if not isinstance(title, str) or not title.strip():
         errors.append(f"{path}: 'title' must be a non-empty string")
 
+    description = frontmatter.get("description")
+    if not isinstance(description, str) or not description.strip():
+        errors.append(f"{path}: 'description' must be a non-empty string")
+
     date = frontmatter.get("date")
     if not isinstance(date, (datetime.date, datetime.datetime)):
         errors.append(
