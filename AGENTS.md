@@ -24,7 +24,7 @@ content/
     images/            Post-local images referenced from index.md
 hugo.yaml            Hugo site configuration
 layouts/             Hugo templates and render hooks
-static/               Files served as-is (favicon, Cloudflare Pages _headers/_redirects)
+static/               Files served as-is (favicon, Cloudflare Pages _headers)
 .markdownlint.json    markdownlint-cli2 config (extends .prettierrc.json)
 .prettierrc.json      Prettier config, also the base for markdownlint
 .pre-commit-config.yaml  pre-commit hooks (whitespace, EOF, YAML, large files)
