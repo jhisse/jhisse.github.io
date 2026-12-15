@@ -1,0 +1,39 @@
+{{- /*
+Returns up to 3 of the page's PNG, JPEG or WebP images whose width/height
+ratio is between 0.6 and 2.4, closest to 1.5 first, ties by file name.
+An image is skipped when it looks like one already chosen: its 3x3 luminance
+grid differs from that image's by less than 0.03 on average.
+*/ -}}
+{{- $scored := slice -}}
+{{- range .Resources.ByType "image" -}}
+  {{- if in (slice "png" "jpeg" "webp") .MediaType.SubType -}}
+    {{- $ratio := div (float .Width) .Height -}}
+    {{- if and (ge $ratio 0.6) (le $ratio 2.4) -}}
+      {{- $score := math.Abs (math.Log (div $ratio 1.5)) -}}
+      {{- $scored = $scored | append (dict "key" (printf "%.9f %s" $score .Name) "img" .) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $images := slice -}}
+{{- $grids := slice -}}
+{{- range sort $scored "key" -}}
+  {{- if eq (len $images) 3 }}{{ break }}{{ end -}}
+  {{- $small := (.img.Fit "375x240").Resize "3x3" -}}
+  {{- $grid := slice -}}
+  {{- range slice "topleft" "top" "topright" "left" "center" "right" "bottomleft" "bottom" "bottomright" -}}
+    {{- $luminance := 0.0 -}}
+    {{- with ($small.Crop (printf "1x1 %s" .)).Colors }}{{ $luminance = (index . 0).Luminance }}{{ end -}}
+    {{- $grid = $grid | append $luminance -}}
+  {{- end -}}
+  {{- $unique := true -}}
+  {{- range $grids -}}
+    {{- $diff := 0.0 -}}
+    {{- range $k, $v := .grid }}{{ $diff = add $diff (math.Abs (sub $v (index $grid $k))) }}{{ end -}}
+    {{- if lt (div $diff 9) 0.03 }}{{ $unique = false }}{{ end -}}
+  {{- end -}}
+  {{- if $unique -}}
+    {{- $images = $images | append .img -}}
+    {{- $grids = $grids | append (dict "grid" $grid) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $images -}}

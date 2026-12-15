@@ -1,0 +1,66 @@
+{{- /*
+Returns the 1200x630 JPEG share card of a post or of the home page, or "".
+Posts with eligible images get the title panel and a pile of up to 3 images;
+the home page and posts without images get the full-width title.
+Call it with: partialCached "og/card.html" . .RelPermalink
+*/ -}}
+{{- $card := "" -}}
+{{- if or .IsPage .IsHome -}}
+  {{- $black := resources.Get "og/black.png" -}}
+  {{- $title := cond .IsHome site.Title .Title -}}
+  {{- $footer := printf "José Hisse · %s" (.Date.Format "2006-01-02") -}}
+  {{- $images := slice -}}
+  {{- if .IsHome -}}
+    {{- $footer = "José Hisse · josehisse.dev" -}}
+  {{- else -}}
+    {{- $images = partial "og/card-images.html" . -}}
+  {{- end -}}
+  {{- $chars := strings.RuneCount $title -}}
+
+  {{- $bg := resources.Get "og/card-full.png" -}}
+  {{- $box := dict "w" 1000 "h" 380 "x" 85 "y" 160 -}}
+  {{- $size := cond (le $chars 40) 78 64 -}}
+  {{- $slots := slice -}}
+  {{- if $images -}}
+    {{- $bg = resources.Get "og/card-panel.png" -}}
+    {{- $box = dict "w" 512 "h" 400 "x" 85 "y" 115 -}}
+    {{- $size = cond (le $chars 35) 60 (cond (le $chars 60) 52 46) -}}
+    {{- $s1 := dict "x" 897 "y" 175 "r" 6 -}}
+    {{- $s2 := dict "x" 987 "y" 320 "r" -5 -}}
+    {{- $s3 := dict "x" 870 "y" 450 "r" 2 -}}
+    {{- $slots = index (dict "1" (slice (dict "x" 930 "y" 315 "r" 4)) "2" (slice $s1 $s2) "3" (slice $s1 $s2 $s3)) (string (len $images)) -}}
+  {{- end -}}
+
+  {{- /* images.Text only wraps at spaces: shrink the title until its longest word fits, at about 0.62 em per character. */ -}}
+  {{- $longest := 1 -}}
+  {{- range split $title " " }}{{ $longest = math.Max $longest (strings.RuneCount .) }}{{ end -}}
+  {{- $size = int (math.Min $size (div $box.w (mul 0.62 $longest))) -}}
+
+  {{- $filters := slice -}}
+  {{- if $images }}{{ range $k := seq (len $images) -}}
+    {{- $i := sub (len $images) $k -}}
+    {{- $slot := index $slots $i -}}
+    {{- $rotate := printf "png r%d" $slot.r -}}
+    {{- $fit := (index $images $i).Fit "375x240" -}}
+    {{- $dims := printf "%dx%d" $fit.Width $fit.Height -}}
+    {{- /*
+    Hugo rotates with nearest-neighbor sampling, which leaves jagged edges and text:
+    rotate at 3x and scale back down. The transparent RGBA canvas gives grayscale and
+    paletted PNGs an alpha channel, so the rotated corners are transparent, not black.
+    */ -}}
+    {{- $big := printf "%dx%d" (mul $fit.Width 3) (mul $fit.Height 3) -}}
+    {{- $photo := (($black.Resize $big).Filter (images.Opacity 0) (images.Overlay ((index $images $i).Resize $big) 0 0)).Process $rotate -}}
+    {{- $photo = $photo.Resize (printf "%dx" (div $photo.Width 3)) -}}
+    {{- $shadow := ($black.Resize $dims).Filter (images.Padding 16 16 16 16 "#00000000") (images.GaussianBlur 6) (images.Opacity 0.35) -}}
+    {{- $shadow = $shadow.Process $rotate -}}
+    {{- $filters = $filters | append (images.Overlay $shadow (sub $slot.x (div $shadow.Width 2)) (add (sub $slot.y (div $shadow.Height 2)) 6)) -}}
+    {{- $filters = $filters | append (images.Overlay $photo (sub $slot.x (div $photo.Width 2)) (sub $slot.y (div $photo.Height 2))) -}}
+  {{- end }}{{ end -}}
+
+  {{- $text := dict "font" (resources.Get "fonts/Inter-Bold.ttf") "size" $size "linespacing" (int (math.Round (mul $size 0.22))) "color" "#ffffff" "x" 0 "y" 0 -}}
+  {{- $layer := ($black.Resize (printf "%dx%d" $box.w $box.h)).Filter (images.Opacity 0) (images.Text $title $text) -}}
+  {{- $filters = $filters | append (images.Overlay $layer $box.x $box.y) -}}
+  {{- $filters = $filters | append (images.Text $footer (dict "font" (resources.Get "fonts/JetBrainsMono-Regular.ttf") "size" 30 "color" "#cfe3fa" "x" 85 "y" 545)) -}}
+  {{- $card = ($bg.Filter $filters).Process "jpeg q90" -}}
+{{- end -}}
+{{- return $card -}}

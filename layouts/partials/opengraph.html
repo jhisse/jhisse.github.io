@@ -12,5 +12,12 @@
 <meta content="{{ .Site.Params.description }}" property="og:description" />
 {{ end }} {{ if .Permalink }}
 <meta content="{{ .Permalink }}" property="og:url" />
+{{ end }} {{ with partialCached "og/card.html" . .RelPermalink }}
+<meta content="{{ .Permalink }}" property="og:image" />
+<meta content="1200" property="og:image:width" />
+<meta content="630" property="og:image:height" />
+<meta content="{{ cond $.IsHome site.Title $.Title }}" property="og:image:alt" />
+<meta content="summary_large_image" name="twitter:card" />
+<meta content="{{ .Permalink }}" name="twitter:image" />
 {{ end }}
 <meta content="pt_BR" property="og:locale" />
