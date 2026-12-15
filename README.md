@@ -48,6 +48,7 @@ hugo server --buildDrafts --noHTTPCache --disableFastRender --buildFuture
   ```yaml
   ---
   title: "Título do Post"
+  description: "Resumo do post em uma ou duas frases."
   date: AAAA-MM-DD
   layout: post
   ---
