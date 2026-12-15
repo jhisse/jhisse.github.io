@@ -5,5 +5,5 @@
 ## Posts
 
 {{ range where .Site.RegularPages "Section" "blog" }}
-- [{{ .Title }}]({{ .Permalink }}index.md): {{ .Summary | plainify | htmlUnescape }}
+- [{{ .Title }}]({{ .Permalink }}index.md): {{ .Description | default (.Summary | plainify | htmlUnescape | replaceRE `\s+` " ") }}
 {{ end }}
